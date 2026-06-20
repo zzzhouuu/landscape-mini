@@ -1,3 +1,5 @@
+version = "0.20.1"
+
 [[ifaces]]
 name = "eth0"
 zone_type = "wan"
@@ -28,6 +30,8 @@ filter = "unfilter"
 upstream_id = "62db13ca-bc90-4c0b-91f6-f093b35dd31b"
 source = []
 flow_id = 0
+
+[dns_rules.bind_config]
 
 [dns_rules.mark]
 allow_reuse_port = false
