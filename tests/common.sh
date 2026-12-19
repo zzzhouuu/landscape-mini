@@ -398,8 +398,7 @@ load_landscape_topology() {
     fi
 
     LANDSCAPE_ROUTER_CORE_SERVICE_BINDINGS=(
-        "ipconfigs:${LANDSCAPE_EXPECTED_WAN_IFACE}"
-        "nat:${LANDSCAPE_EXPECTED_WAN_IFACE}"
+        "wan_links:${LANDSCAPE_EXPECTED_WAN_IFACE}"
         "route_wans:${LANDSCAPE_EXPECTED_WAN_IFACE}"
         "dhcp_v4:${LANDSCAPE_EXPECTED_LAN_IFACE}"
         "route_lans:${LANDSCAPE_EXPECTED_LAN_IFACE}"
@@ -706,11 +705,10 @@ _landscape_json_or_empty() {
 
 landscape_router_write_service_snapshot() {
     local token="$1"
-    local interfaces_json ipconfigs_json nat_json route_wans_json dhcp_json route_lans_json
+    local interfaces_json wan_links_json route_wans_json dhcp_json route_lans_json
 
     interfaces_json=$(_landscape_json_or_empty "$(landscape_api_interfaces "$token" 2>/dev/null || printf '{}')")
-    ipconfigs_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" ipconfigs 2>/dev/null || printf '{}')")
-    nat_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" nat 2>/dev/null || printf '{}')")
+    wan_links_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" wan_links 2>/dev/null || printf '{}')")
     route_wans_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" route_wans 2>/dev/null || printf '{}')")
     dhcp_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" dhcp_v4 2>/dev/null || printf '{}')")
     route_lans_json=$(_landscape_json_or_empty "$(landscape_api_service_status "$token" route_lans 2>/dev/null || printf '{}')")
@@ -722,8 +720,7 @@ landscape_router_write_service_snapshot() {
         --arg wan_iface "${LANDSCAPE_EXPECTED_WAN_IFACE}" \
         --arg lan_iface "${LANDSCAPE_EXPECTED_LAN_IFACE}" \
         --argjson interfaces "$interfaces_json" \
-        --argjson ipconfigs "$ipconfigs_json" \
-        --argjson nat "$nat_json" \
+        --argjson wan_links "$wan_links_json" \
         --argjson route_wans "$route_wans_json" \
         --argjson dhcp_v4 "$dhcp_json" \
         --argjson route_lans "$route_lans_json" \
@@ -737,8 +734,7 @@ landscape_router_write_service_snapshot() {
             },
             interfaces: $interfaces,
             services: {
-                ipconfigs: $ipconfigs,
-                nat: $nat,
+                wan_links: $wan_links,
                 route_wans: $route_wans,
                 dhcp_v4: $dhcp_v4,
                 route_lans: $route_lans
@@ -989,19 +985,10 @@ _landscape_api_candidate_paths() {
                     printf '/api/src/iface/new\n'
                 fi
                 ;;
-            ipconfigs_status)
-                if [[ "$prefix" == 'v1' ]]; then
-                    printf '/api/v1/services/ip/status\n'
-                else
-                    printf '/api/src/services/ipconfigs/status\n'
-                fi
-                ;;
-            nat_status)
-                if [[ "$prefix" == 'v1' ]]; then
-                    printf '/api/v1/services/nat/status\n'
-                else
-                    printf '/api/src/services/nats/status\n'
-                fi
+            wan_links_status)
+                # v0.28+: WAN addressing + NAT live on wan-links; the old
+                # ipconfigs/nats service endpoints are gone.
+                printf '/api/v1/services/wan-links/status\n'
                 ;;
             dhcp_status)
                 printf '/api/%s/services/dhcp_v4/status\n' "$prefix"
@@ -1176,11 +1163,8 @@ landscape_api_service_status() {
     local op
 
     case "$service_key" in
-        ipconfigs)
-            op='ipconfigs_status'
-            ;;
-        nat)
-            op='nat_status'
+        wan_links)
+            op='wan_links_status'
             ;;
         dhcp_v4)
             op='dhcp_status'
@@ -1204,6 +1188,16 @@ landscape_api_service_active() {
     local token="$1"
     local service_key="$2"
     local iface="$3"
+
+    if [[ "$service_key" == "wan_links" ]]; then
+        # Status is keyed by link UUID, not iface; a link counts as active
+        # when both its session (addressing) and NAT sections are running.
+        landscape_api_service_status "$token" "$service_key" \
+            | jq -r '.data // {} | to_entries[]?.value
+                | select(.session.t == "running" and .nat4.t == "running")
+                | "yes"' | head -n 1
+        return 0
+    fi
 
     landscape_api_service_status "$token" "$service_key" \
         | jq -r --arg key "$iface" '.data[$key].t // empty | select(. == "running") | "yes"'

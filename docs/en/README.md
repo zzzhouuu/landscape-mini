@@ -283,7 +283,7 @@ Avoid using tracked `build.env` as the day-to-day customization entry point. Pre
 | `ALPINE_MIRROR` | _(auto probe)_ | Explicit Alpine package mirror override; if empty, candidates are auto-detected |
 | `DOCKER_APT_MIRROR` | _(auto probe)_ | Explicit Debian Docker APT repository override; if empty, candidates are auto-detected |
 | `DOCKER_APT_GPG_URL` | _(auto probe)_ | Explicit Debian Docker APT GPG key URL override; if empty, candidates are auto-detected |
-| `LANDSCAPE_VERSION` | `v0.24.2` | Upstream Landscape version |
+| `LANDSCAPE_VERSION` | `v0.28.3` | Upstream Landscape version |
 | `LANDSCAPE_REPO` | `https://github.com/ThisSeanZhang/landscape` | Upstream Landscape release repository |
 | `IMAGE_SIZE_MB` | `2048` | Initial image size (shrunk automatically later) |
 | `ROOT_PASSWORD` | `landscape` | Login password for `root` / `ld` |

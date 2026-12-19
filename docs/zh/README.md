@@ -279,7 +279,7 @@ bash <(curl -sL https://raw.githubusercontent.com/bin456789/reinstall/main/reins
 | `ALPINE_MIRROR` | _(auto probe)_ | Alpine 软件源显式覆盖；如果为空则从候选列表自动探测 |
 | `DOCKER_APT_MIRROR` | _(auto probe)_ | Debian Docker APT 仓库显式覆盖；如果为空则从候选列表自动探测 |
 | `DOCKER_APT_GPG_URL` | _(auto probe)_ | Debian Docker APT GPG key 显式覆盖；如果为空则从候选列表自动探测 |
-| `LANDSCAPE_VERSION` | `v0.24.2` | 上游 Landscape 版本号 |
+| `LANDSCAPE_VERSION` | `v0.28.3` | 上游 Landscape 版本号 |
 | `LANDSCAPE_REPO` | `https://github.com/ThisSeanZhang/landscape` | 上游 Landscape 发布仓库 |
 | `IMAGE_SIZE_MB` | `2048` | 初始镜像大小（最终会自动缩小） |
 | `ROOT_PASSWORD` | `landscape` | root / ld 登录密码 |
