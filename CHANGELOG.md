@@ -5,6 +5,11 @@ This file currently tracks unreleased work and recent notable changes.
 
 ## [Unreleased]
 
+### Changed / 变更
+
+- Bump default upstream Landscape version from `v0.24.2` to `v0.28.3`; migrate `configs/landscape_init.toml` to the v0.28 schema — the per-iface `ipconfigs`/`nats` tables were folded into a single `wan_links` entry (DHCP client addressing + NAT), and the static NAT mappings now bind to it via `wan_link_id`. Old tables are silently ignored by v0.28 binaries on import (WAN would come up unconfigured), so the build guard now also fails when a pre-v0.28 version is pinned against a `wan_links` config. Readiness checks follow the API change: `ipconfigs`/`nat` service status is replaced by `/api/v1/services/wan-links/status` (session + NAT sections must both be running)\
+  默认上游 Landscape 版本从 `v0.24.2` 升级到 `v0.28.3`；`configs/landscape_init.toml` 迁移到 v0.28 配置结构 —— 按网卡拆分的 `ipconfigs`/`nats` 表已合并为单个 `wan_links` 条目（DHCP 客户端寻址 + NAT），静态 NAT 映射通过 `wan_link_id` 绑定到该链路。旧表会被 v0.28 二进制在导入时静默忽略（WAN 将无配置启动），因此构建防护新增：固定早于 v0.28 的版本且配置使用 `wan_links` 时直接构建失败。Readiness 检查同步 API 变化：`ipconfigs`/`nat` 服务状态改为 `/api/v1/services/wan-links/status`（session 与 NAT 两段都需 running）
+
 ## [0.3.0-rc.1] - 2026-09-02
 
 ### Added / 新增

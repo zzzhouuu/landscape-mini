@@ -94,14 +94,15 @@ make ssh
 ## Defaults and important inputs
 
 - Build config loads in layers: `build.env` < `build.env.<profile>` < `build.env.local` < explicit environment variables. `build.env.local` and `build.env.*` are gitignored — put secrets and machine-specific overrides there, keep tracked defaults in `build.env`
-- Default upstream version comes from `build.env` (`LANDSCAPE_VERSION`, currently `v0.24.2`)
+- Default upstream version comes from `build.env` (`LANDSCAPE_VERSION`, currently `v0.28.3`)
 - `configs/landscape_init.toml` is version-coupled to `LANDSCAPE_VERSION`: upstream (>= v0.19)
-  enforces an exact `version` field and the static NAT table layout changed in v0.24.
-  `build.sh` pins the `version` field automatically from the resolved landscape version
-  (`latest` is resolved to a concrete tag first). Pinning a pre-v0.24 version fails the
-  build if the config still uses `static_nat_mappings_v4/v6` (silently dropped by old
-  binaries) and warns otherwise — downgrade the config to the old `[[static_nat_mappings]]`
-  format by hand.
+  enforces an exact `version` field, the static NAT table layout changed in v0.24, and
+  v0.28 folded the per-iface `ipconfigs`/`nats` tables into `wan_links` (old tables are
+  silently ignored on import). `build.sh` pins the `version` field automatically from the
+  resolved landscape version (`latest` is resolved to a concrete tag first). Pinning a
+  pre-v0.28 version fails the build if the config still uses `wan_links`, and pre-v0.24
+  likewise for `static_nat_mappings_v4/v6` (both silently dropped by old binaries);
+  other downgrades warn — hand-migrate the config to the pinned version's format.
 - Default Linux login:
   - `root` / `landscape`
   - `ld` / `landscape`

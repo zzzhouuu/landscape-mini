@@ -1,6 +1,6 @@
 # Must exactly match the landscape-webserver version (build injects this
 # line automatically from LANDSCAPE_VERSION; do not edit by hand).
-version = "0.24.2"
+version = "0.28.3"
 
 [[ifaces]]
 name = "eth0"
@@ -12,17 +12,58 @@ name = "eth1"
 zone_type = "lan"
 enable_in_boot = true
 
-[[ipconfigs]]
-iface_name = "eth0"
+# Since v0.28 the per-iface ipconfigs/nats tables are gone: one
+# wan_links entry owns addressing + NAT for the uplink (old tables are
+# silently ignored on import, leaving the WAN unconfigured).
+[[wan_links]]
+id = "6bb64dba-421a-44f8-ac90-b874ec1f2581"
+name = "eth0"
+attach_iface_name = "eth0"
+link_chain_id = 0
+
+[wan_links.kind]
+t = "ethernet"
+
+[wan_links.v4]
 enable = true
 
-[ipconfigs.ip_model]
-t = "dhcpclient"
+[wan_links.v4.model]
+t = "dhcp_client"
 default_router = true
+custome_opts = []
 
-[[nats]]
-iface_name = "eth0"
+[wan_links.pd]
+enable = false
+mac = "00:00:00:00:00:00"
+
+[wan_links.nat]
 enable = true
+
+[wan_links.nat.tcp_range]
+start = 32768
+end = 65535
+
+[wan_links.nat.udp_range]
+start = 32768
+end = 65535
+
+[wan_links.nat.icmp_in_range]
+start = 32768
+end = 65535
+
+[wan_links.firewall]
+enable = false
+
+[wan_links.mss]
+enable = false
+
+[wan_links.health_check]
+enable = false
+
+[wan_links.health_check.probe]
+t = "icmp"
+targets = []
+probe_gateway = false
 
 [[dns_rules]]
 name = "Landscape Router default rule"
@@ -82,6 +123,8 @@ enable = true
 [[static_nat_mappings_v4]]
 enable = true
 remark = "DHCPv4 Client Port"
+wan_link_id = "6bb64dba-421a-44f8-ac90-b874ec1f2581"
+wan_iface_name = "eth0"
 lan_target = { t = "local" }
 l4_protocols = [17]
 
@@ -92,6 +135,8 @@ lan_port = 68
 [[static_nat_mappings_v4]]
 enable = true
 remark = "SSH Access"
+wan_link_id = "6bb64dba-421a-44f8-ac90-b874ec1f2581"
+wan_iface_name = "eth0"
 lan_target = { t = "local" }
 l4_protocols = [6]
 
@@ -106,6 +151,8 @@ lan_port = 6443
 [[static_nat_mappings_v6]]
 enable = true
 remark = "DHCPv6 Client Port"
+wan_link_id = "6bb64dba-421a-44f8-ac90-b874ec1f2581"
+wan_iface_name = "eth0"
 lan_target = { t = "local" }
 port_config = { mode = "ports", ports = [546] }
 l4_protocols = [17]
